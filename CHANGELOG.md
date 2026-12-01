@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-01
+
 ### Fixed
 
 - Saved text settings no longer flash the default sizes on every page load. When Bigger text, Line height, Cognitive reading or Dyslexic font are saved, the inline bootstrap holds the page (`html[data-ka11y-pending]`, body hidden), preloads the loader, kernel and content chunks with high priority, and the text scaler writes every size in one pass. The loader releases the page as soon as the saved features are applied, with a 2.5 s safety timeout. Visitors without those settings are unaffected.
