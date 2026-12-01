@@ -19,6 +19,17 @@ describe('biggerText', () => {
     frames.restore();
   });
 
+  it('writes every size in one pass while the page is held for saved settings', () => {
+    document.documentElement.setAttribute('data-ka11y-pending', '');
+    try {
+      biggerText.on(1);
+      expect(sizeOf('a')).toBe('22px');
+      expect(sizeOf('b')).toBe('11px');
+    } finally {
+      document.documentElement.removeAttribute('data-ka11y-pending');
+    }
+  });
+
   it('exposes its key', () => {
     expect(biggerText.key).toBe('biggerText');
   });

@@ -17,13 +17,17 @@ export const releaseTemporaryFocusTargets = (): void => {
   [...temporary].forEach(releaseOne);
 };
 
-export const moveFocusTo = (element: HTMLElement): void => {
+export const focusWithoutScroll = (element: HTMLElement): void => {
   if (element.tabIndex < 0 && !element.hasAttribute('tabindex')) {
     element.setAttribute('tabindex', '-1');
     temporary.add(element);
     element.addEventListener('blur', onTemporaryBlur);
   }
   element.focus({ preventScroll: true });
+};
+
+export const moveFocusTo = (element: HTMLElement): void => {
+  focusWithoutScroll(element);
   if (typeof element.scrollIntoView === 'function') {
     element.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }

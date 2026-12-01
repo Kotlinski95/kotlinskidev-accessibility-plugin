@@ -57,7 +57,10 @@ export const startLoader = (options: StartOptions = scriptOptions()): void => {
   if (runtime.s.length > 0) {
     const saved = new Set<GroupName>();
     runtime.s.forEach((key) => groups[key] && saved.add(groups[key] as GroupName));
-    Promise.all([ensureKernel(), ...[...saved].map(loadGroup)]).catch(noop);
+    const reveal = (): void => {
+      requestAnimationFrame(() => delete document.documentElement.dataset.ka11yPending);
+    };
+    Promise.all([ensureKernel(), ...[...saved].map(loadGroup)]).then(reveal, reveal);
   }
 
   const warm = (): void => {

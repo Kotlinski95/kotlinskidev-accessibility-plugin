@@ -5,7 +5,11 @@ interface BootstrapConfig {
   css?: string | null;
   hk?: string;
   t?: string;
+  pre?: string[];
 }
+
+const PRE_PAINT = ['biggerText', 'lineHeight', 'cognitiveReading', 'dyslexicFont'];
+const PENDING_LIMIT_MS = 2500;
 
 const config = window.kotlinskidevA11y as unknown as BootstrapConfig | undefined;
 const storage = config?.storage;
@@ -38,6 +42,15 @@ if (recovery === 'off') {
         const levels = state.levels || {};
         runtime.s = Object.keys(levels).filter((name) => levels[name]);
       }
+    }
+    if (runtime.s.some((name) => PRE_PAINT.includes(name))) {
+      root.dataset.ka11yPending = '';
+      const head =
+        '<style id="ka11y-pending">html[data-ka11y-pending] body{visibility:hidden!important}</style>' +
+        (config?.pre || []).map((url) => `<link rel="preload" as="script" fetchpriority="high" href="${url}">`).join('');
+      if (document.readyState === 'loading') document.write(head);
+      else document.head.insertAdjacentHTML('beforeend', head);
+      setTimeout(() => delete root.dataset.ka11yPending, PENDING_LIMIT_MS);
     }
     if (runtime.s.length > 0 && config?.css) {
       const link = document.createElement('link');
