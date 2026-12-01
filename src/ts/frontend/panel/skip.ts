@@ -9,8 +9,8 @@ import type { PanelContext } from "./context";
 
 const SKIP_SELECT_ID = "ka11y-skip-select";
 const LANDMARK_LABEL_KEYS: Readonly<Record<LandmarkKind, string>> = {
+  header: "landmarkHeader",
   main: "landmarkMain",
-  navigation: "landmarkNavigation",
   footer: "landmarkFooter",
 };
 

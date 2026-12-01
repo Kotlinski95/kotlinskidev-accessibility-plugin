@@ -131,6 +131,17 @@ final class Assets {
 		wp_register_script( 'kotlinskidev-a11y-' . $name, KOTLINSKIDEV_A11Y_URL . 'build/' . $entry['file'], array(), $entry['ver'], $args );
 	}
 
+	private function pre_paint_scripts(): array {
+		$urls = array();
+
+		foreach ( array( 'loader', 'kernel', 'content' ) as $name ) {
+			$entry  = Manifest::script( $name );
+			$urls[] = KOTLINSKIDEV_A11Y_URL . 'build/' . $entry['file'] . '?ver=' . rawurlencode( (string) $entry['ver'] );
+		}
+
+		return $urls;
+	}
+
 	private function bootstrap_script( array $settings ): string {
 		$storage = (array) ( $settings['storage'] ?? array() );
 		$css     = 'lazy' === ( $settings['performance']['pageCss'] ?? 'lazy' ) ? $this->page_css_url() : null;
@@ -139,6 +150,7 @@ final class Assets {
 			'css'     => $css,
 			'api'     => 1,
 			'hk'      => (string) ( $storage['key'] ?? 'ka11y' ) . '-hidden',
+			'pre'     => $this->pre_paint_scripts(),
 		);
 		$custom  = InlineConfig::trigger_selectors( $settings );
 

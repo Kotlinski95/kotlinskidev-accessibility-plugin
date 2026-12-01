@@ -5,6 +5,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-01
+
+### Fixed
+
+- Saved text settings no longer flash the default sizes on every page load. When Bigger text, Line height, Cognitive reading or Dyslexic font are saved, the inline bootstrap holds the page (`html[data-ka11y-pending]`, body hidden), preloads the loader, kernel and content chunks with high priority, and the text scaler writes every size in one pass. The loader releases the page as soon as the saved features are applied, with a 2.5 s safety timeout. Visitors without those settings are unaffected.
+- Skip to content now offers Header, Main content and Footer. Header scrolls to the top of the page. Main content and Footer scroll so the landmark's start sits at the top of the viewport, below a fixed or sticky header. Before this, `scrollIntoView({ block: 'center' })` landed mid-way into a long `<main>`.
+- Landmarks the browser does not render (`checkVisibility()` false, for example a hidden mobile menu) and headers or footers nested in `main`, `article`, `aside` or `section` are no longer listed. Before this, "Navigation" could jump to a hidden hamburger menu and do nothing.
+
+### Changed
+
+- Size budgets raised for the pre-paint hold: inline bootstrap 1152 to 1300 B gzip, loader 4200 to 4250 B gzip, every-page sum 5250 to 5530 B gzip.
+
 ## [1.1.0] - 2026-11-27
 
 ### Added

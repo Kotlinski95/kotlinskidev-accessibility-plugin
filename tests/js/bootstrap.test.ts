@@ -58,6 +58,41 @@ describe('bootstrap', () => {
     jest.restoreAllMocks();
   });
 
+  describe('pre-paint hold for saved text settings', () => {
+    afterEach(() => {
+      document.documentElement.removeAttribute('data-ka11y-pending');
+      document.getElementById('ka11y-pending')?.remove();
+      document.querySelectorAll('link[rel="preload"]').forEach((link) => link.remove());
+      jest.useRealTimers();
+    });
+
+    it('holds the page and preloads the chunks when a saved setting is applied by script', async () => {
+      jest.useFakeTimers();
+      setReadyState('interactive');
+      localStorage.setItem(KEY, withLevels({ biggerText: 2 }));
+      await loadBootstrap('local', { pre: ['https://example.test/loader.js', 'https://example.test/content.js'] });
+
+      expect(document.documentElement.hasAttribute('data-ka11y-pending')).toBe(true);
+      expect(document.getElementById('ka11y-pending')).not.toBeNull();
+      expect([...document.querySelectorAll('link[rel="preload"]')].map((link) => link.getAttribute('href'))).toEqual([
+        'https://example.test/loader.js',
+        'https://example.test/content.js',
+      ]);
+
+      jest.advanceTimersByTime(2500);
+      expect(document.documentElement.hasAttribute('data-ka11y-pending')).toBe(false);
+    });
+
+    it('does not hold the page for settings that the saved classes already cover', async () => {
+      setReadyState('interactive');
+      localStorage.setItem(KEY, withLevels({ highContrast: true }));
+      await loadBootstrap('local', { pre: ['https://example.test/loader.js'] });
+
+      expect(document.documentElement.hasAttribute('data-ka11y-pending')).toBe(false);
+      expect(document.querySelector('link[rel="preload"]')).toBeNull();
+    });
+  });
+
   it('applies saved classes and vars from localStorage', async () => {
     localStorage.setItem(KEY, state());
     await loadBootstrap('local');

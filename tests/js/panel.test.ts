@@ -429,6 +429,16 @@ describe('panel', () => {
   });
 
   describe('skip to content card', () => {
+    let scrollTo: jest.SpyInstance;
+
+    beforeEach(() => {
+      scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      scrollTo.mockRestore();
+    });
+
     const skipConfig = (): KotlinskidevA11yConfig =>
       createConfig({ features: { skipToContent: { enabled: true, default: false } } });
 

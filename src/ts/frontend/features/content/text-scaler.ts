@@ -134,6 +134,10 @@ export const createTextScaler = (strategy: ScaleStrategy): FeatureModule => {
     measure([document.body, ...Array.from(document.body.querySelectorAll('*'))], false);
     observer = new MutationObserver(onMutations);
     observer.observe(document.body, { childList: true, subtree: true });
+    if (document.documentElement.hasAttribute('data-ka11y-pending')) {
+      queue.splice(0).forEach(write);
+      return;
+    }
     schedule();
   };
 

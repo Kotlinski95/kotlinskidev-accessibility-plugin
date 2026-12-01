@@ -163,7 +163,7 @@ final class Strings {
 			'groupOrientation'                        => __( 'Orientation', 'kotlinskidev-accessibility' ),
 			'featuresTitle'                           => __( 'Adjustments', 'kotlinskidev-accessibility' ),
 			'landmarkMain'                            => __( 'Main content', 'kotlinskidev-accessibility' ),
-			'landmarkNavigation'                      => __( 'Navigation', 'kotlinskidev-accessibility' ),
+			'landmarkHeader'                          => __( 'Header', 'kotlinskidev-accessibility' ),
 			'landmarkFooter'                          => __( 'Footer', 'kotlinskidev-accessibility' ),
 			'skipMain'                                => __( 'Main content', 'kotlinskidev-accessibility' ),
 			'skipNavigation'                          => __( 'Navigation', 'kotlinskidev-accessibility' ),
