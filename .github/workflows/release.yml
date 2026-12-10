@@ -34,7 +34,7 @@ jobs:
           node bin/release-notes.mjs "${GITHUB_REF_NAME}" > dist/release-notes.md
       - run: |
           wp i18n make-pot . languages/${PLUGIN_SLUG}.pot --include=src/php,build --allow-root
-          wp i18n make-json languages --no-purge --allow-root
+          wp i18n make-json languages --allow-root
           node bin/fix-i18n-json.mjs
       - run: |
           mkdir -p "dist/${PLUGIN_SLUG}"
