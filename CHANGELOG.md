@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Contrast, monochrome and saturation no longer move fixed elements of the page, such as cookie buttons and floating action buttons. The filter was set on every direct child of `body`, and a `filter` makes its element the containing block for fixed descendants, so they jumped to the bottom of the document. One fixed overlay with `backdrop-filter` now applies the same filter without touching page elements.
+
 ## [1.1.2] - 2026-12-10
 
 ### Fixed

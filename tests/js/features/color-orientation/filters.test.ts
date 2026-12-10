@@ -7,7 +7,7 @@ import {
 import { highContrast } from '../../../../src/ts/frontend/features/color-orientation/high-contrast';
 import { monochrome } from '../../../../src/ts/frontend/features/color-orientation/monochrome';
 import { saturation } from '../../../../src/ts/frontend/features/color-orientation/saturation';
-import { flushObserver, resetDocument } from './helpers';
+import { resetDocument } from './helpers';
 
 const buildPage = (): void => {
   document.body.innerHTML =
@@ -26,18 +26,37 @@ describe('filters', () => {
     saturation.off();
   });
 
-  it('filters only direct body children except the host, never html or body', () => {
-    const before = document.documentElement.outerHTML;
+  it('filters through one backdrop overlay and never touches page elements, html or body', () => {
     highContrast.on(true);
-    expect(document.getElementById('h')?.style.filter).toBe('var(--ka11y-filter)');
-    expect(document.getElementById('m')?.style.filter).toBe('var(--ka11y-filter)');
-    expect(document.getElementById('ka11y-root')?.style.filter).toBe('');
-    expect(document.getElementById('s')?.style.filter).toBe('');
+    expect(document.querySelectorAll('.ka11y-overlay--filter')).toHaveLength(1);
+    const overlay = document.querySelector('.ka11y-overlay--filter');
+    expect(overlay?.hasAttribute('data-ka11y-overlay')).toBe(true);
+    expect(overlay?.getAttribute('aria-hidden')).toBe('true');
+    ['h', 'm', 'ka11y-root', 's'].forEach((id) => {
+      expect(document.getElementById(id)?.style.filter).toBe('');
+    });
     expect(document.body.style.filter).toBe('');
     expect(document.documentElement.style.filter).toBe('');
     expect(document.documentElement.style.getPropertyValue('--ka11y-filter')).toBe('contrast(1.5)');
+  });
+
+  it('reuses the overlay across filters and removes it with the last one', () => {
+    const before = document.documentElement.outerHTML;
+    highContrast.on(true);
+    monochrome.on(true);
+    expect(document.querySelectorAll('.ka11y-overlay--filter')).toHaveLength(1);
     highContrast.off();
+    expect(document.querySelectorAll('.ka11y-overlay--filter')).toHaveLength(1);
+    monochrome.off();
+    expect(document.querySelectorAll('.ka11y-overlay--filter')).toHaveLength(0);
     expect(document.documentElement.outerHTML).toBe(before);
+  });
+
+  it('recreates the overlay when the page removes it', () => {
+    highContrast.on(true);
+    document.querySelector('.ka11y-overlay--filter')?.remove();
+    monochrome.on(true);
+    expect(document.querySelectorAll('.ka11y-overlay--filter')).toHaveLength(1);
   });
 
   it('combines all filters into one custom property in fixed order', () => {
@@ -58,39 +77,14 @@ describe('filters', () => {
     expect(document.documentElement.style.getPropertyValue('--ka11y-filter')).toBe('saturate(2)');
   });
 
-  it('restores an existing inline filter exactly', () => {
+  it('leaves an existing inline filter on a page element untouched', () => {
     const main = document.getElementById('m') as HTMLElement;
     main.style.setProperty('filter', 'blur(1px)');
     const before = main.outerHTML;
     monochrome.on(true);
-    expect(main.style.filter).toBe('var(--ka11y-filter)');
+    expect(main.outerHTML).toBe(before);
     monochrome.off();
     expect(main.outerHTML).toBe(before);
-  });
-
-  it('re-applies to nodes appended to body later and not to overlays', async () => {
-    highContrast.on(true);
-    const late = document.createElement('section');
-    const overlay = document.createElement('div');
-    overlay.setAttribute('data-ka11y-overlay', '');
-    const nested = document.createElement('p');
-    document.getElementById('m')?.append(nested);
-    document.body.append(late, overlay);
-    await flushObserver();
-    expect(late.style.filter).toBe('var(--ka11y-filter)');
-    expect(overlay.style.filter).toBe('');
-    expect(nested.style.filter).toBe('');
-    highContrast.off();
-    expect(late.hasAttribute('style')).toBe(false);
-  });
-
-  it('stops observing after the last filter is off', async () => {
-    highContrast.on(true);
-    highContrast.off();
-    const late = document.createElement('section');
-    document.body.append(late);
-    await flushObserver();
-    expect(late.style.filter).toBe('');
   });
 });
 

@@ -6,6 +6,8 @@ import { assertPageUsable, installLongContent } from './support/invariants';
 const filterOf = (page: Page, id: string): Promise<string> =>
   page.evaluate((target) => (document.getElementById(target) ? getComputedStyle(document.getElementById(target) as HTMLElement).filter : 'missing'), id);
 
+const overlayCount = (page: Page): Promise<number> => page.locator('.ka11y-overlay--filter').count();
+
 const FILTER_FEATURES = ['highContrast', 'monochrome', 'saturation'];
 
 test.describe('hostile fixture specifics', () => {
@@ -17,20 +19,21 @@ test.describe('hostile fixture specifics', () => {
   });
 
   for (const key of FILTER_FEATURES) {
-    test(`${key}: late and runtime appended body nodes are filtered, then restored on reset`, async ({ page }) => {
+    test(`${key}: one backdrop overlay filters the page, late nodes stay untouched, reset removes it`, async ({ page }) => {
       const widget = await reopen(page);
       await page.waitForSelector('#late-node', { state: 'attached' });
       await widget.feature(key).click();
       await page.keyboard.press('Escape');
 
-      await expect.poll(() => filterOf(page, 'late-node')).not.toBe('none');
+      await expect.poll(() => overlayCount(page)).toBe(1);
       await page.evaluate(() => {
         const node = document.createElement('div');
         node.id = 'runtime-node';
         node.textContent = 'Runtime appended node';
         document.body.append(node);
       });
-      await expect.poll(() => filterOf(page, 'runtime-node')).not.toBe('none');
+      await expect.poll(() => filterOf(page, 'runtime-node')).toBe('none');
+      expect(await overlayCount(page)).toBe(1);
       await assertPageUsable(page);
 
       await widget.launcher.click();
@@ -38,6 +41,7 @@ test.describe('hostile fixture specifics', () => {
       for (const id of ['late-node', 'runtime-node', 'hostile-wrapper']) {
         await expect.poll(() => filterOf(page, id)).toBe('none');
       }
+      await expect.poll(() => overlayCount(page)).toBe(0);
       expect(await page.evaluate(() => document.getElementById('late-node')?.hasAttribute('style'))).toBe(false);
       await assertPageUsable(page);
     });
