@@ -246,7 +246,8 @@ final class NetworkSettingsController {
 	}
 
 	private function reject_oversized( WP_REST_Request $request ): ?WP_Error {
-		if ( strlen( $request->get_body() ) <= SettingsController::MAX_BODY_BYTES ) {
+		$body = $request->get_body();
+		if ( null === $body || strlen( $body ) <= SettingsController::MAX_BODY_BYTES ) {
 			return null;
 		}
 

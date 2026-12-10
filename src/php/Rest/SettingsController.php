@@ -324,7 +324,8 @@ final class SettingsController {
 	}
 
 	private function reject_oversized( WP_REST_Request $request ): ?WP_Error {
-		if ( strlen( $request->get_body() ) <= self::MAX_BODY_BYTES ) {
+		$body = $request->get_body();
+		if ( null === $body || strlen( $body ) <= self::MAX_BODY_BYTES ) {
 			return null;
 		}
 
