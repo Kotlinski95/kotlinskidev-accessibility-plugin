@@ -60,13 +60,7 @@ final class Assets {
 		wp_enqueue_style( self::TOKENS_HANDLE );
 		wp_add_inline_style( self::TOKENS_HANDLE, $this->tokens_css( $settings ) );
 
-		echo wp_kses(
-			self::NOSCRIPT,
-			array(
-				'noscript' => array(),
-				'style'    => array(),
-			)
-		);
+		echo self::NOSCRIPT; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
 	public function enqueue(): void {
