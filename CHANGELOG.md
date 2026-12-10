@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-10
+
 ### Fixed
 
 - The launcher stays hidden when JavaScript is off. WordPress 7.2's `wp_kses()` drops `<noscript>` even when allowed, so the hide rule was never printed; the constant markup is now echoed directly.
