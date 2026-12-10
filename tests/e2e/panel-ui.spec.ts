@@ -368,7 +368,7 @@ test.describe('panel layout and media', () => {
         }
       };
       for (const sheet of sheets) collect(sheet.cssRules);
-      return rules.some((text) => text.includes("data-layout") && text.includes('sheet') && text.includes('safe-area-inset-bottom') && text.includes('padding'));
+      return rules.some((text) => text.includes('.ka11y-foot') && text.includes('safe-area-inset-bottom') && text.includes('padding'));
     });
     expect(safeArea).toBe(true);
 
