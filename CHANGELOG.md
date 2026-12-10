@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Gap under the reset button on phones with a home indicator or curved screen edges (PWA, no browser bar). The bottom safe-area inset moved from the panel padding, which lifted the sticky footer, into the footer itself, so its background reaches the screen edge.
+
 ## [1.1.1] - 2026-12-01
 
 ### Fixed
