@@ -75,20 +75,16 @@ const assertLateNodeTreatment = async (page: Page): Promise<void> => {
   await page.waitForSelector('#late-node', { state: 'attached' });
   const probe = await page.evaluate((filterVar) => {
     const late = document.getElementById('late-node');
-    const rootVar = document.documentElement.style.getPropertyValue(filterVar).trim();
     return {
-      rootVar,
+      rootVar: document.documentElement.style.getPropertyValue(filterVar).trim(),
       inlineFilter: late?.style.getPropertyValue('filter') ?? '',
       computedFilter: late ? getComputedStyle(late).filter : '',
+      overlays: document.querySelectorAll('.ka11y-overlay--filter').length,
     };
   }, FILTER_VAR);
-  if (probe.rootVar === '') {
-    expect(probe.inlineFilter).toBe('');
-    expect(probe.computedFilter).toBe('none');
-    return;
-  }
-  expect(probe.inlineFilter).toContain(FILTER_VAR);
-  expect(probe.computedFilter).not.toBe('none');
+  expect(probe.inlineFilter).toBe('');
+  expect(probe.computedFilter).toBe('none');
+  expect(probe.overlays).toBe(probe.rootVar === '' ? 0 : 1);
 };
 
 const assertOverlaysClickThrough = async (page: Page): Promise<void> => {

@@ -109,7 +109,7 @@ test.describe('feature toggles', () => {
     await expectFeaturePressed(widget, 'darkContrast', false);
   });
 
-  test('filters apply to body children, never to html or body, and keep fixed elements in place', async ({ page }) => {
+  test('filters use one backdrop overlay, never touch page elements, and keep fixed elements in place', async ({ page }) => {
     const widget = await gotoHome(page);
     await page.evaluate(() => {
       const spacer = document.createElement('div');
@@ -120,7 +120,10 @@ test.describe('feature toggles', () => {
       pinned.id = 'e2e-fixed';
       pinned.textContent = 'pinned';
       pinned.style.cssText = 'position:fixed;top:12px;left:12px;width:80px;height:24px;background:#c00;z-index:1';
-      document.body.append(pinned);
+      const wrapper = document.createElement('div');
+      wrapper.id = 'e2e-wrapper';
+      wrapper.append(pinned);
+      document.body.append(wrapper);
       window.scrollTo(0, 300);
     });
     const before = await page.locator('#e2e-fixed').boundingBox();
@@ -128,19 +131,18 @@ test.describe('feature toggles', () => {
     await widget.feature('monochrome').click();
     await expectFeaturePressed(widget, 'monochrome', true);
 
-    await expect
-      .poll(() => page.evaluate(() => getComputedStyle(document.querySelector('#e2e-spacer') as HTMLElement).filter))
-      .toContain('grayscale(1)');
-    const filters = await page.evaluate(() => ({
-      html: getComputedStyle(document.documentElement).filter,
-      body: getComputedStyle(document.body).filter,
-      child: getComputedStyle(document.querySelector('#e2e-spacer') as HTMLElement).filter,
-      host: getComputedStyle(document.querySelector('#ka11y-root') as HTMLElement).filter,
-    }));
-    expect(filters.html).toBe('none');
-    expect(filters.body).toBe('none');
-    expect(filters.child).toContain('grayscale(1)');
-    expect(filters.host).toBe('none');
+    const overlayFilter = (): Promise<string> =>
+      page.evaluate(() => {
+        const overlay = document.querySelector('.ka11y-overlay--filter');
+        return overlay ? getComputedStyle(overlay).backdropFilter : 'missing';
+      });
+    await expect.poll(overlayFilter).toContain('grayscale(1)');
+    const filters = await page.evaluate(() =>
+      ['html', 'body', '#e2e-spacer', '#e2e-wrapper', '#ka11y-root'].map((selector) =>
+        getComputedStyle(document.querySelector(selector) as HTMLElement).filter
+      )
+    );
+    expect(filters).toEqual(['none', 'none', 'none', 'none', 'none']);
 
     const after = await page.locator('#e2e-fixed').boundingBox();
     expect(after?.y).toBe(before?.y);
@@ -151,12 +153,10 @@ test.describe('feature toggles', () => {
     expect(scrolled?.y).toBe(before?.y);
 
     await widget.feature('highContrast').click();
-    const combined = await page.evaluate(() => getComputedStyle(document.querySelector('#e2e-spacer') as HTMLElement).filter);
-    expect(combined).toContain('contrast(1.5)');
-    expect(combined).toContain('grayscale(1)');
+    await expect.poll(overlayFilter).toContain('contrast(1.5)');
+    expect(await overlayFilter()).toContain('grayscale(1)');
 
     await widget.reset.click();
-    const cleared = await page.evaluate(() => getComputedStyle(document.querySelector('#e2e-spacer') as HTMLElement).filter);
-    expect(cleared).toBe('none');
+    await expect.poll(overlayFilter).toBe('missing');
   });
 });
