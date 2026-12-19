@@ -83,6 +83,18 @@ describe('bootstrap', () => {
       expect(document.documentElement.hasAttribute('data-ka11y-pending')).toBe(false);
     });
 
+    it('copies the bootstrap script nonce onto the preload links', async () => {
+      setReadyState('interactive');
+      localStorage.setItem(KEY, withLevels({ biggerText: 2 }));
+      const script = document.createElement('script');
+      script.setAttribute('nonce', 'abc123');
+      Object.defineProperty(document, 'currentScript', { configurable: true, get: () => script });
+      await loadBootstrap('local', { pre: ['https://example.test/loader.js'] });
+      Reflect.deleteProperty(document, 'currentScript');
+
+      expect(document.querySelector('link[rel="preload"]')?.getAttribute('nonce')).toBe('abc123');
+    });
+
     it('does not hold the page for settings that the saved classes already cover', async () => {
       setReadyState('interactive');
       localStorage.setItem(KEY, withLevels({ highContrast: true }));

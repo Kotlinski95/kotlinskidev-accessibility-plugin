@@ -87,7 +87,7 @@ test.describe('panel behaviour', () => {
   test('Tab from the last control leaves the panel and keeps it open', async ({ page }) => {
     const widget = await gotoHome(page);
     await openPanel(page, widget);
-    await widget.reset.focus();
+    await widget.panel.locator('a[href], button:not([disabled])').last().focus();
     await page.keyboard.press('Tab');
     const stillInside = await page.evaluate(() => {
       const active = document.querySelector('#ka11y-root')?.shadowRoot?.activeElement;

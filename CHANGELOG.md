@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The nightly workflow is now `full-suite.yml` and runs on every pull request instead of on a schedule.
+
+### Fixed
+
+- The pre-paint preload links for saved text settings carry the bootstrap script nonce, so a strict `script-src` policy no longer blocks them.
+
 ## [1.1.3] - 2026-12-11
 
 ### Fixed

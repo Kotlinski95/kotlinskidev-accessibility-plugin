@@ -28,8 +28,9 @@ test.describe('feature toggles', () => {
     const heading = page.locator('h1, h2').first();
     const expected = ((await heading.textContent()) ?? '').replace(/\s+/g, ' ').trim();
     await heading.click();
-    const spoken = await page.evaluate(() => (window as unknown as { __ka11ySpoken: string[] }).__ka11ySpoken);
-    expect(spoken.length).toBeGreaterThan(0);
+    const readSpoken = (): Promise<string[]> => page.evaluate(() => (window as unknown as { __ka11ySpoken: string[] }).__ka11ySpoken);
+    await expect.poll(async () => (await readSpoken()).length, { timeout: 5_000 }).toBeGreaterThan(0);
+    const spoken = await readSpoken();
     expect(spoken[spoken.length - 1]).toContain(expected.slice(0, 20));
   });
 

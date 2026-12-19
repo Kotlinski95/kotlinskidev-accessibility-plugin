@@ -1,15 +1,14 @@
-name: Nightly
+name: Full suite
 
 on:
-  schedule:
-    - cron: '0 3 * * *'
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: nightly-${{ github.ref }}
+  group: full-suite-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
