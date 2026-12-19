@@ -25,7 +25,7 @@ test.describe('feature toggles', () => {
     await widget.feature('readPage').click();
     await expect(page.locator('html')).toHaveClass(/ka11y-read-page/);
     await page.keyboard.press('Escape');
-    const heading = page.locator('h1, h2').first();
+    const heading = page.locator('h1:not(.screen-reader-text), h2:not(.screen-reader-text)').first();
     const expected = ((await heading.textContent()) ?? '').replace(/\s+/g, ' ').trim();
     await heading.click();
     const readSpoken = (): Promise<string[]> => page.evaluate(() => (window as unknown as { __ka11ySpoken: string[] }).__ka11ySpoken);
