@@ -19,6 +19,7 @@ const runtime: RuntimeHandoff = (window.kotlinskidevA11yRuntime = window.kotlins
 const SELECTOR = '[data-ka11y]:not(html),a[href^="#ka11y/"],a[href="#kotlinskidev-a11y"],.ka11y-open,#ka11y-root';
 runtime.q = SELECTOR;
 const unsafe = /url|set\(|expr|[;{}]|[^]{201}/i;
+const nonce = document.currentScript?.nonce || '';
 
 if (recovery === 'off') {
   window.kotlinskidevA11yOff = true;
@@ -47,7 +48,7 @@ if (recovery === 'off') {
       root.dataset.ka11yPending = '';
       const head =
         '<style id="ka11y-pending">html[data-ka11y-pending] body{visibility:hidden!important}</style>' +
-        (config?.pre || []).map((url) => `<link rel="preload" as="script" fetchpriority="high" href="${url}">`).join('');
+        (config?.pre || []).map((url) => `<link rel="preload" as="script" fetchpriority="high" nonce="${nonce}" href="${url}">`).join('');
       if (document.readyState === 'loading') document.write(head);
       else document.head.insertAdjacentHTML('beforeend', head);
       setTimeout(() => delete root.dataset.ka11yPending, PENDING_LIMIT_MS);
