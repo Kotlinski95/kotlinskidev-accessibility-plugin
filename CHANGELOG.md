@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The Skip to content selector arrow no longer sits against the right border; the select uses a drawn chevron with room on both sides, mirrored in right-to-left languages.
 - The pre-paint preload links for saved text settings carry the bootstrap script nonce, so a strict `script-src` policy no longer blocks them.
 
 ## [1.1.3] - 2026-12-11

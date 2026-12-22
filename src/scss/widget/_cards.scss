@@ -16,12 +16,19 @@
 .ka11y-select {
   inline-size: 100%;
   min-block-size: var(--ka11y-w-target);
-  padding-inline: 0.75rem;
+  padding-inline: 0.75rem 2.5rem;
   border: 1px solid var(--ka11y-w-muted);
   border-radius: var(--ka11y-w-radius);
-  background: var(--ka11y-w-tile);
+  appearance: none;
+  background: linear-gradient(45deg, #0000 50%, currentcolor 0) calc(100% - 1.25rem) 50% / 0.35rem 0.35rem no-repeat,
+    linear-gradient(135deg, currentcolor 50%, #0000 0) calc(100% - 0.9rem) 50% / 0.35rem 0.35rem no-repeat var(--ka11y-w-tile);
   color: inherit;
   font: inherit;
+
+  &:dir(rtl) {
+    padding-inline: 2.5rem 0.75rem;
+    background-position: 1.25rem 50%, 0.9rem 50%;
+  }
 }
 
 .ka11y-foot {
