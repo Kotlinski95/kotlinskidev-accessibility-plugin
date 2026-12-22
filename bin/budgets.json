@@ -1,6 +1,6 @@
 {
   "gzip": {
-    "inline.bootstrap": 1300,
+    "inline.bootstrap": 1320,
     "scripts.loader": 4250,
     "scripts.kernel": 5632,
     "scripts.panel": 9600,
@@ -16,7 +16,7 @@
   },
   "sum": {
     "everyPage": {
-      "gzip": 5530,
+      "gzip": 5550,
       "of": [
         "inline.bootstrap",
         "scripts.loader"

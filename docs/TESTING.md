@@ -7,13 +7,13 @@
 | `ci.yml` `js` | push to main, pull request | ESLint, typecheck, Jest, build, version check |
 | `ci.yml` `e2e` | push to main, pull request | wp-env in Docker, Chromium. Pull requests run `--grep @smoke` when tagged tests exist, otherwise the full suite. Main runs the full suite. |
 | `ci.yml` `plugin-check` | push to main, pull request | Builds the package like the release (build, `composer --no-dev`, rsync with `.distignore`) and runs WordPress Plugin Check on `dist/kotlinskidev-accessibility` |
-| `nightly.yml` | 03:00 UTC, manual | Full Chromium suite on WordPress 6.4 and latest with PHP 8.1 and 8.5 (6.4 on 8.5 excluded), plus Firefox and WebKit `@smoke`, an `upgrade` job (`KA11Y_UPGRADE=1`), a `visual` job against committed Linux baselines, and a Lighthouse job that runs `lhci` three times against wp-env (widget off through `visibility.mode=only_on` with `includePostIds=[999999]`, widget on with Recommended, widget on with saved state seeded by `bin/lh-seed-state.cjs`), settings switched by `bin/lh-widget.php`, then `bin/lh-compare.mjs` compares the medians: LCP and TBT may rise by 5 percent of the off value but never less than 100 ms (LCP) and 50 ms (TBT) as noise floors, CLS by 0.01, and no render-blocking plugin URL is allowed (`lighthouserc.cjs`) |
+| `full-suite.yml` | every pull request, manual | Full Chromium suite on WordPress 6.4 and latest with PHP 8.1 and 8.5 (6.4 on 8.5 excluded), plus Firefox and WebKit `@smoke`, an `upgrade` job (`KA11Y_UPGRADE=1`), a `visual` job against committed Linux baselines, and a Lighthouse job that runs `lhci` three times against wp-env (widget off through `visibility.mode=only_on` with `includePostIds=[999999]`, widget on with Recommended, widget on with saved state seeded by `bin/lh-seed-state.cjs`), settings switched by `bin/lh-widget.php`, then `bin/lh-compare.mjs` compares the medians: LCP and TBT may rise by 5 percent of the off value but never less than 100 ms (LCP) and 50 ms (TBT) as noise floors, CLS by 0.01, and no render-blocking plugin URL is allowed (`lighthouserc.cjs`) |
 | `codeql.yml` | push to main, pull request, weekly | CodeQL for JavaScript, TypeScript and GitHub Actions (CodeQL has no PHP support) |
 | `release.yml` | tag `v*` | Builds and attaches `kotlinskidev-accessibility.zip` |
 
 Plugin Check runs without the `plugin_updater` and `plugin_readme` checks because the plugin ships from GitHub with its own updater, not from wordpress.org. Four codes are ignored: `wp_function_not_compatible_with_requires_wp` (`array_is_list()` is native on PHP 8.1+), `missing_composer_json_file`, `WordPress.DB.SlowDBQuery.slow_db_query_meta_query` and `WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound` (third-party WPML hooks).
 
-Nightly sets the WordPress and PHP version through a generated `.wp-env.override.json` (git-ignored, not packaged). Cross-browser jobs need `firefox` and `webkit` projects in `playwright.config.ts`.
+The full suite sets the WordPress and PHP version through a generated `.wp-env.override.json` (git-ignored, not packaged). Cross-browser jobs need `firefox` and `webkit` projects in `playwright.config.ts`.
 
 WebKit notes: it does not paint or run `requestAnimationFrame` while a deferred script is pending, so Playwright's visible and stable check never resolves for a test that holds `loader.js`; those tests click with `force: true`. WebKit logs `Prefetch request denied: URL must be secure (HTTPS)` for `rel=prefetch` over plain HTTP, which `collectErrors` in `tests/e2e/triggers.spec.ts` ignores. The Lighthouse job sets `CHROME_PATH` to the runner's Chrome because `lhci` with a `puppeteerScript` otherwise fails its healthcheck with `Chrome installation not found`.
 
@@ -36,8 +36,8 @@ The mu-plugin does nothing unless `WP_ENVIRONMENT_TYPE` is `local` (wp-env sets 
 | --- | --- |
 | `chromium` | Every spec on desktop Chrome |
 | `mobile-smoke` | `invariants.spec.ts` on Pixel 5, only tests tagged `@smoke` |
-| `visual` | `visual.spec.ts` only, tests tagged `@visual`, defined only when `KA11Y_VISUAL=1`. Never part of `chromium` or the default run. Compared in `nightly.yml` against committed Linux baselines |
-| `upgrade` | `upgrade.spec.ts` and `downgrade.spec.ts`, tests tagged `@upgrade`, defined only when `KA11Y_UPGRADE=1`. Never part of `chromium`. Runs in the nightly `upgrade` job |
+| `visual` | `visual.spec.ts` only, tests tagged `@visual`, defined only when `KA11Y_VISUAL=1`. Never part of `chromium` or the default run. Compared in `full-suite.yml` against committed Linux baselines |
+| `upgrade` | `upgrade.spec.ts` and `downgrade.spec.ts`, tests tagged `@upgrade`, defined only when `KA11Y_UPGRADE=1`. Never part of `chromium`. Runs in the `upgrade` job of `full-suite.yml` |
 | `multisite` | `multisite.spec.ts` only, defined only when `KA11Y_MULTISITE=1`. Never part of `chromium` or the default run |
 
 Specs that loop over `FIXTURE_NAMES` wrap their tests in `test.describe('[stock]')` and `test.describe('[hostile]')`, each with `test.use({ fixture })`.
@@ -127,7 +127,7 @@ A fifth mu-plugin, `tests/e2e/fixtures/mu-plugins/ka11y-fixture-locale.php`, doe
 
 `visual.spec.ts` takes `toHaveScreenshot` snapshots of the panel element (animations disabled, `maxDiffPixelRatio` 0.01): desktop 1280 by 800 and mobile 390 by 844, light and dark, `en_US` and `pl_PL`; `he_IL` light desktop and dark mobile; forced colors; one active-state panel; and the launcher in light, dark and forced colors. The skip select is masked because its options depend on page landmarks. A separate Skip card case adds the three landmarks to the page first and snapshots the card.
 
-Snapshots depend on the platform fonts and rasteriser, so the `visual` project writes them to `tests/e2e/__screenshots__/{platform}/visual.spec.ts/` (`darwin`, `linux`, `win32`) and the nightly `visual` job compares only `linux` baselines, and only when they are committed. Generate them with the manual `visual-baselines.yml` workflow (`workflow_dispatch`), download the `visual-baselines-linux` artifact and commit it to `tests/e2e/__screenshots__/linux/`.
+Snapshots depend on the platform fonts and rasteriser, so the `visual` project writes them to `tests/e2e/__screenshots__/{platform}/visual.spec.ts/` (`darwin`, `linux`, `win32`) and the `visual` job of `full-suite.yml` compares only `linux` baselines, and only when they are committed. Generate them with the manual `visual-baselines.yml` workflow (`workflow_dispatch`), download the `visual-baselines-linux` artifact and commit it to `tests/e2e/__screenshots__/linux/`.
 
 ```bash
 npm run wp-env:start

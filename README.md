@@ -626,7 +626,7 @@ Namespace `kotlinskidev-a11y/v1`. Admin routes need the manage capability and th
 
 The dark-mode launcher colors add no JavaScript and no bytes to the loader or bootstrap: they are a few declarations in the existing inline token style.
 
-For a live comparison, the nightly workflow runs Lighthouse with the widget on and off on the same site, five runs each, and `bin/lh-compare.mjs` fails when LCP or TBT worsen by more than 5 percent (with 100 ms and 50 ms floors) or CLS by more than 0.01. `bin/lh-widget.php` toggles the widget for it.
+For a live comparison, the `full-suite.yml` workflow runs Lighthouse with the widget on and off on the same site, five runs each, and `bin/lh-compare.mjs` fails when LCP or TBT worsen by more than 5 percent (with 100 ms and 50 ms floors) or CLS by more than 0.01. `bin/lh-widget.php` toggles the widget for it.
 
 ## Accessibility notes
 
