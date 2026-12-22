@@ -30,7 +30,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
         with:
           php-version: '8.5'
           tools: composer:v2
@@ -78,7 +78,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
         with:
           php-version: '8.5'
           tools: composer:v2
@@ -113,7 +113,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
         with:
           php-version: '8.5'
           tools: composer:v2
@@ -156,7 +156,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
         with:
           php-version: '8.5'
           tools: composer:v2
@@ -202,7 +202,7 @@ jobs:
           node-version: 22
           cache: npm
       - if: steps.baselines.outputs.present == 'true'
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
         with:
           php-version: '8.5'
           tools: composer:v2
