@@ -168,7 +168,23 @@
             "tablet": 20,
             "mobile": 20
         },
+        "sizes": {
+            "desktop": "inherit",
+            "tablet": "inherit",
+            "mobile": "inherit"
+        },
+        "sizesRem": {
+            "desktop": "",
+            "tablet": "",
+            "mobile": ""
+        },
+        "sizeRem": "",
         "size": "lg",
+        "shape": "circle",
+        "bg": "",
+        "fg": "",
+        "bgDark": "",
+        "fgDark": "",
         "icon": "universal",
         "iconBorder": false,
         "launcher": "floating",
@@ -233,7 +249,53 @@
             "skip": true
         },
         "languageSwitcher": true,
-        "preset": "classic"
+        "credit": true,
+        "order": [
+            "biggerText",
+            "lineHeight",
+            "letterSpacing",
+            "fontWeight",
+            "readableFont",
+            "dyslexicFont",
+            "textAlign",
+            "highlightLinks",
+            "bigCursor",
+            "textMagnifier",
+            "cognitiveReading",
+            "darkContrast",
+            "lightContrast",
+            "highContrast",
+            "monochrome",
+            "saturation",
+            "readingLine",
+            "readingMask",
+            "readPage",
+            "keyboardNavigation",
+            "hideImages",
+            "muteSounds",
+            "highlightTitles",
+            "highlightAll",
+            "stopAnimations",
+            "skipToContent"
+        ],
+        "preset": "classic",
+        "languageMode": "choose",
+        "backdrop": false,
+        "backdropColor": "#000000",
+        "backdropOpacity": 40,
+        "backdropBlur": 0,
+        "closeOnBackdrop": true,
+        "animation": "slide",
+        "animationMs": 220,
+        "width": 448,
+        "side": "auto",
+        "offset": 0
+    },
+    "readPage": {
+        "voice": "",
+        "trigger": "hover",
+        "hoverDelay": 300,
+        "rate": 1
     },
     "customCss": "",
     "storage": {
